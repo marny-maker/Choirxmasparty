@@ -434,6 +434,34 @@ dialog.modal::backdrop{background:rgba(6,9,26,.78)}
 .setlist li span{color:var(--capiz-2);font-size:14.5px}
 /* dress code row */
 .dress{padding:64px 0 48px;border-top:1px solid var(--line)}
+/* The program: reads like the printed program handed out at a choir concert */
+.program{padding:64px 0 56px;border-top:1px solid var(--line)}
+.pg-h{font:400 clamp(2rem,6.6vw,2.5rem)/1.05 var(--serif);margin:0}
+.pgcard{--ink:#1B2147;--ink-2:rgba(27,33,71,.7);--ink-3:rgba(27,33,71,.24);--orn:#A8761C;
+  overflow-wrap:normal;margin:26px auto 0;max-width:620px;background:#F6EFDF;color:var(--ink);border-radius:6px;padding:30px clamp(18px,5vw,40px) 24px;box-shadow:0 18px 40px rgba(4,7,24,.45)}
+.pg-cover{text-align:center}
+.pg-cover .t{margin:0;font:400 clamp(1.7rem,6vw,2.2rem)/1.05 var(--serif)}
+.pg-cover .g{margin:8px auto 0;max-width:26em;font:italic 400 15.5px/1.35 var(--serif);color:var(--ink-2);text-wrap:balance}
+.pg-cover .w{margin:8px 0 0;font:500 14.5px/1.4 var(--sans);color:var(--ink-2)}
+.pg-rule{display:flex;align-items:center;gap:12px;margin:20px 0 4px;color:var(--orn);font:400 15px/1 var(--music)}
+.pg-rule::before,.pg-rule::after{content:"";flex:1;height:1px;background:var(--ink-3)}
+.pg-parts{list-style:none;margin:0;padding:0}
+.pg-part{margin-top:18px}
+.pg-part h3{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font:400 21px/1.2 var(--serif)}
+.pg-num{flex:none;min-width:32px;color:var(--orn)}
+.pg-time{margin-left:auto;font:600 14px/1 var(--sans);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-part ul{list-style:none;margin:0;padding:0 0 0 40px}
+.pg-row{padding:4px 0}
+.pg-line{display:flex;align-items:baseline;gap:6px}
+.pg-what{flex:0 1 auto;min-width:0;font:400 17.5px/1.3 var(--serif)}
+.pg-dots{flex:1 1 14px;min-width:14px;border-bottom:2px dotted var(--ink-3);transform:translateY(-4px)}
+.pg-who{flex:0 1 auto;max-width:56%;text-align:right;text-wrap:balance;font:500 14.5px/1.3 var(--sans);color:var(--ink-2)}
+.pg-note{display:block;margin-top:2px;max-width:34em;font:400 14px/1.4 var(--sans);color:var(--ink-2)}
+@media (max-width:420px){.pg-part ul{padding-left:32px}.pg-num{min-width:26px}.pg-what{font-size:17px}}
+.pg-bring{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--ink-3);text-align:center;font:400 15px/1.45 var(--sans);color:var(--ink)}
+.pg-bring a{color:var(--ink);text-decoration-color:var(--orn);text-underline-offset:3px}
+.pgcard a:focus-visible{outline:2px solid var(--orn);outline-offset:2px;border-radius:2px}
+.v-prog{display:inline-block;margin:10px 0 18px;color:var(--gold);font-weight:600;text-underline-offset:3px}
 /* Notes for the organizers: a sheet of manuscript paper with sticky notes, each tinted by its writer's voice part */
 .board{padding:64px 0 72px;border-top:1px solid var(--line)}
 .board .lede{max-width:36em}
@@ -722,6 +750,14 @@ dialog.lb::backdrop{background:rgba(6,9,26,.94)}
       <ol class="setlist" id="setlist"></ol>
     </div>
   </section>
+  <section class="program after-only" id="program" aria-labelledby="h-pg">
+    <div class="wrap">
+      <p class="tempo">Segue</p>
+      <h2 id="h-pg" class="pg-h">The program</h2>
+      <p class="lede" id="pgLede"></p>
+      <div id="programBox"></div>
+    </div>
+  </section>
   <section class="dress" id="dresscode" aria-labelledby="h-dc">
     <div class="wrap wide">
       <div class="dress-head">
@@ -819,6 +855,43 @@ const CONFIG = {
   // First card in the dress-code row: a TikTok that plays (muted) while it's on screen. Blank id hides it.
   DRESS_VIDEO: { id: "7589275012759047445", by: "@cmgocampo", url: "https://www.tiktok.com/@cmgocampo/video/7589275012759047445" },
   POLL_MS: 12000
+};
+
+/* The night's program, shown from Sunday in "The program" section.
+   START: the time the program begins, 24-hour (e.g. "18:00"). Blank hides the times.
+   GIFT_BUDGET: e.g. "₱300". Blank leaves the budget out.
+   min: how long each item runs. Items with no min (free time) don't count toward the program's length. */
+const PROGRAM = {
+  START: "",
+  GIFT_BUDGET: "",
+  parts: [
+    { title: "Opening", items: [
+      { what: "Opening spiel", who: "Marneh, your host", min: 5 },
+      { what: "Roll call", who: "All four groups", min: 10, note: "When your group is called, stand up and sing or chant anything!" },
+      { what: "Opening prayer", who: "Everyone", min: 3 },
+      { what: "Welcome song", who: "Everyone", min: 5, note: "A Christmas Carol, sung by all four groups as one choir." }
+    ] },
+    { title: "Opening speeches", items: [
+      { what: "Message from Ate Bebe", who: "Choirmaster", min: 8 },
+      { what: "Group messages", who: "One per group", min: 12 }
+    ] },
+    { title: "Games", items: [
+      { what: "The Boat is Sinking", who: "Everyone", min: 10, note: "Group up fast when the host calls a number. Guests and kids play too!" },
+      { what: "Song Association", who: "Choir vs choir", min: 15, note: "Hear a word, then sing a line with it in 5 seconds. Harmony earns a bonus." },
+      { what: "Bring Me", who: "Choir vs choir", min: 20, note: "The first team to bring the host what's called scores." },
+      { what: "Etc.", who: "Surprise games" }
+    ] },
+    { title: "Exchange of gifts", items: [
+      { what: "Pass the gift", who: "Everyone with a gift", min: 30, note: "We sing a carol and pass the gifts around the circle. Listen for the host: Stop! (hold it), Shake! (give it a shake), Resume! (sing and pass again), and last, Open! (it's yours)." }
+    ] },
+    { title: "Free time until morning", items: [
+      { what: "Tagay", who: "Function hall", note: "Videoke comes with the hall." },
+      { what: "Pickleball", who: "4 courts, \u20b1200 an hour", note: "That's our rate with the entrance fee, instead of the regular \u20b1250." },
+      { what: "Swimming", who: "Main pool and slide", note: "Best before the tagay starts." },
+      { what: "Volleyball", who: "Free court", note: "Bring your own ball." },
+      { what: "Cheka", who: "Anywhere, all night" }
+    ] }
+  ]
 };
 
 /* The four choirs. The ids are saved with each vote, so don't change them once voting starts.
@@ -1913,7 +1986,8 @@ function renderCall() {
     ? `<p class="call-k">Save the date</p><h2 class="v-h" id="verdict">Coming soon</h2><p class="v-note">The organizers will post the date and place here.</p>`
     : `<p class="call-k">Save the date</p><h2 class="v-h" id="verdict">${L.d.label}</h2>
        <p class="v-big">${L.v ? esc(L.v.name) : "Venue to be announced"}</p><p class="v-why">${esc(L.d.nights)}, overnight</p>
-       <p class="v-note">${L.official ? "It's official. See you there!" : "The organizers are confirming the booking now, so watch your group chat for the details."}</p>`;
+       <p class="v-note">${L.official ? "It's official. See you there!" : "The organizers are confirming the booking now, so watch your group chat for the details."}</p>
+       <a class="v-prog" href="#program">See the program for the night</a>`;
   const tbc = S.votes.filter(v => stillToConfirm(v, night));
   box.innerHTML = `${head}
     <p class="call-k" style="margin-top:4px">Coming so far</p>${tally}
@@ -2007,6 +2081,7 @@ function renderParty() {
   const sig = L ? [L.d.id, L.v ? L.v.id : "", L.official ? 1 : 0].join("|") : "none";
   if (S.partySig === sig) return;
   S.partySig = sig;
+  renderProgram();
   $("#partyLede").textContent = L && L.official ? "It's official! Signing up means you're joining us on this night." : "The date is set! Signing up means you're joining us on this night.";
   if (!L) { $("#party").innerHTML = `<div class="pcard"><div class="pc-body"><p class="pc-where">Coming soon</p><p class="pc-kind">The organizers will post the date and place here. You can still sign up below.</p></div></div>`; return; }
   const v = L.v;
@@ -2020,6 +2095,38 @@ function renderParty() {
     <p class="pc-status">${L.official ? "It's official. See you there!" : "The organizers are confirming the booking now, so watch your group chat for the details."}</p>
   </div></div>`;
   const car = $("#party .carousel"); if (car) wireCarousel(car);
+}
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+function progClock(min) {   // the clock time `min` minutes after PROGRAM.START, or "" when no start is set
+  const m = /^(\d{1,2}):(\d{2})$/.exec((PROGRAM.START || "").trim()); if (!m) return "";
+  const t = ((+m[1] * 60 + +m[2] + min) % 1440 + 1440) % 1440, h = Math.floor(t / 60);
+  return ((h + 11) % 12 + 1) + ":" + String(t % 60).padStart(2, "0") + (h < 12 ? " AM" : " PM");
+}
+function renderProgram() {
+  const box = $("#programBox"); if (!box) return;
+  const L = leader(), timed = !!progClock(0);
+  const total = PROGRAM.parts.reduce((s, p) => s + p.items.reduce((a, i) => a + (i.min || 0), 0), 0);
+  const hrs = Math.round(total / 30) / 2;
+  $("#pgLede").textContent = (timed ? "Starts at " + progClock(0) + ". " : "") + "About " + (hrs <= 1 ? "an hour" : hrs + " hours") + " of program, then free time until morning.";
+  let t = 0;
+  const parts = PROGRAM.parts.map(function (p, pi) {
+    const start = t;
+    const rows = p.items.map(function (i) {
+      t += i.min || 0;
+      return `<li class="pg-row"><span class="pg-line"><span class="pg-what">${esc(i.what)}</span><span class="pg-dots" aria-hidden="true"></span><span class="pg-who">${esc(i.who)}</span></span>${i.note ? `<span class="pg-note">${esc(i.note)}</span>` : ""}</li>`;
+    }).join("");
+    return `<li class="pg-part"><h3><span class="pg-num" aria-hidden="true">${ROMAN[pi] || pi + 1}.</span><span>${esc(p.title)}</span>${timed ? `<span class="pg-time">${progClock(start)}</span>` : ""}</h3><ul>${rows}</ul></li>`;
+  }).join("");
+  const when = L ? `${esc(L.d.nights)}${L.v ? " at " + esc(L.v.name) : ""}` : "Date and place coming soon";
+  const gift = PROGRAM.GIFT_BUDGET ? `a wrapped gift (around ${esc(PROGRAM.GIFT_BUDGET)})` : "a wrapped gift";
+  box.innerHTML = `<div class="pgcard">
+    <div class="pg-cover"><p class="t">Christmas Party 2026</p>
+      <p class="g">${esc(listJoin(CHOIRS.map(c => c.name)))}</p>
+      <p class="w">${when}</p></div>
+    <p class="pg-rule" aria-hidden="true">\u266B</p>
+    <ol class="pg-parts">${parts}</ol>
+    <p class="pg-bring">Don't forget ${gift}, swimwear, a volleyball if you have one, and your <a href="#dresscode">wrongest outfit</a>.</p>
+  </div>`;
 }
 function renderRsvp() {
   if (!closed()) return;
